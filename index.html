@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Челлендж 2027: деньги вместо пустых обещаний</title>
+<meta name="claude:search" content="Трекер доходов на 2027 год для спора двух друзей, кто заработает больше. Раз в месяц вводишь сумму себя и друга, страница показывает графики по месяцам, накопленный итог и общую сумму каждого. Золотая тёмная тема, русский интерфейс.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f2e7;--card:#fffdf6;--text:#231d0e;--muted:#7a6f55;--gold:#b8860b;--a:#b8860b;--b:#3b6fb6;--line:#e2d8b8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121110;--card:#1c1a16;--text:#f3ead2;--muted:#a09676;--gold:#e6b53c;--a:#e6b53c;--b:#6ea8ff;--line:#332f25;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121110;--card:#1c1a16;--text:#f3ead2;--muted:#a09676;--gold:#e6b53c;--a:#e6b53c;--b:#6ea8ff;--line:#332f25;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.4}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 4px;color:var(--gold)}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input{width:100%;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;font-family:inherit}
+input:focus{outline:2px solid var(--gold);outline-offset:0}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tbox{border-radius:12px;padding:12px;border:1px solid var(--line)}
+.tbox .n{font-size:13px;color:var(--muted)}
+.tbox .v{font-size:22px;font-weight:700;margin-top:2px}
+.tbox.a .v{color:var(--a)}.tbox.b .v{color:var(--b)}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%}
+.lead{margin-top:12px;font-size:15px;text-align:center}
+.lead b{color:var(--gold)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{padding:6px 4px;text-align:left;font-size:14px}
+th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--line)}
+td.m{white-space:nowrap}td.m small{color:var(--muted)}
+td.d{color:var(--muted);font-size:13px;white-space:nowrap}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--muted);font-size:11px;font-family:inherit}
+button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mt{font-size:13px;font-weight:600;margin-bottom:4px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:11px}
+.g b{color:var(--muted);font-weight:400}
+.dd{position:relative;padding:3px 0;border-radius:6px;border:1.5px solid transparent}
+.dd.end{border-color:var(--gold);color:var(--gold);font-weight:700;padding:3px 0 7px}
+.dd.td{background:var(--gold);color:#1a1405;font-weight:700}
+.lr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.lr:last-child{border:0}.lr span:last-child{text-align:right;font-variant-numeric:tabular-nums}.lr b{color:var(--gold);font-size:18px}
+.dd i{position:absolute;left:50%;bottom:1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:transparent}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin:16px 0 8px}
+select{width:100%;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;font-family:inherit}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9;align-items:center;justify-content:center;padding:16px}
+.mb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:380px;width:100%;max-height:100%;overflow:auto}
+.pri{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:600;width:100%;margin-top:10px}
+.bn{border-color:var(--gold)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div class="wrap">
+<h1>Челлендж 2027: деньги вместо пустых обещаний</h1>
+<p class="sub">В конце месяца напоминаешь другу назвать сумму, а 1-го числа обязательно вписываешь свою. Данные хранятся у тебя в Telegram, друг видит только то, что ты ему отправишь.</p>
+<div id="bn"></div>
+
+<div class="card">
+<h2>Живой отчёт</h2>
+<div id="lv"></div>
+</div>
+
+<div class="card">
+<h2>Участники</h2>
+<div class="names">
+<input id="na" aria-label="Твоё имя" placeholder="Я">
+<input id="nb" aria-label="Имя друга" placeholder="Друг">
+</div>
+<button data-a="rem" style="width:100%;margin-top:10px">Напомнить другу назвать сумму</button>
+<p class="sub" id="st" style="margin:10px 0 0"></p>
+<p class="sub" style="margin:4px 0 0;font-size:12px">Сумму друга вписываешь ты, когда он её назвал.</p>
+</div>
+
+<div class="card">
+<h2>Правило</h2>
+<p class="sub" style="margin:0">Считается только доход от того, в чём разобрался сам. <b>Не считается:</b> зарплата, стипендия и деньги, которые кто-то дал просто так. Это правило обязательно.</p>
+</div>
+
+<div class="card">
+<div class="tot" id="tot"></div>
+<div class="lead" id="lead"></div>
+</div>
+
+<div class="card">
+<h2>Календарь 2027</h2>
+<div class="cg" id="cal"></div>
+<p class="sub" style="margin:10px 0 0;font-size:12px">Золотая рамка: день отчёта (последний день месяца). Точка под числом: кто выиграл месяц.</p>
+</div>
+
+<div class="card">
+<h2>Доход по месяцам</h2>
+<div class="tw">
+<table>
+<thead><tr><th>Месяц</th><th id="ha"></th><th id="hb"></th><th>Разница</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h2>График по месяцам</h2>
+<div class="leg"><span id="l1" style="--c:var(--a)"></span><span id="l2" style="--c:var(--b)"></span></div>
+<div id="c1"></div>
+</div>
+
+<div class="card">
+<h2>Накопленная сумма</h2>
+<div class="leg"><span id="l3" style="--c:var(--a)"></span><span id="l4" style="--c:var(--b)"></span></div>
+<div id="c2"></div>
+</div>
+
+<div class="card">
+<h2>Отчёт в Telegram</h2>
+<select id="rm" aria-label="Месяц отчёта"></select>
+<div id="rp"></div>
+</div>
+
+<p class="foot">FocusOnMeapps: твой помощник для фокуса</p>
+</div>
+
+<div class="ov" id="ov"></div>
+<script>
+(function(){
+var M=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+var S=["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"];
+var D=[31,28,31,30,31,30,31,31,30,31,30,31];
+var KEY="challenge2027";
+var TG=window.Telegram&&window.Telegram.WebApp;if(TG){try{TG.ready();TG.expand()}catch(e){}}
+var CS=(TG&&TG.CloudStorage&&TG.isVersionAtLeast&&TG.isVersionAtLeast("6.9"))?TG.CloudStorage:null;
+var st={na:"",nb:"",a:[],b:[]},now=new Date();
+for(var i=0;i<12;i++){st.a.push("");st.b.push("")}
+function $(id){return document.getElementById(id)}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0}
+function fmt(n){return Math.round(n).toLocaleString("ru-RU")+" ₽"}
+function val(v){return v===""?"ещё не назвал":fmt(num(v))}
+function nm(k){return (k==="a"?st.na:st.nb).trim()||(k==="a"?"Я":"Друг")}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function setStatus(t){$("st").textContent=t}
+function save(){var s=JSON.stringify(st);try{localStorage.setItem(KEY,s)}catch(e){}
+if(CS)CS.setItem(KEY,s,function(err){setStatus(err?"Не удалось сохранить в облако Telegram":"Сохранено в твоём облаке Telegram")});else setStatus("Сохранено на этом устройстве")}
+function adopt(s){try{var d=JSON.parse(s);if(d&&d.a&&d.b&&d.a.length===12&&d.b.length===12)st=d}catch(e){}}
+function load(cb){var ls="";try{ls=localStorage.getItem(KEY)||""}catch(e){}
+if(ls)adopt(ls);
+if(CS)CS.getItem(KEY,function(err,v){if(!err&&v)adopt(v);cb()});else cb()}
+
+var tb=$("rows"),h="";
+for(var m=0;m<12;m++){
+h+='<tr><td class="m">'+M[m]+' <small>('+D[m]+')</small></td>'+
+'<td><input data-k="a" data-m="'+m+'" type="number" inputmode="numeric" min="0" placeholder="0"></td>'+
+'<td><input data-k="b" data-m="'+m+'" type="number" inputmode="numeric" min="0" placeholder="0"></td>'+
+'<td class="d" id="d'+m+'"></td></tr>';}
+tb.innerHTML=h;
+var ins=tb.querySelectorAll("input"),tm;
+function sync(){
+for(var j=0;j<ins.length;j++){var el=ins[j];if(document.activeElement!==el)el.value=st[el.dataset.k][el.dataset.m]||""}
+if(document.activeElement!==$("na"))$("na").value=st.na;
+if(document.activeElement!==$("nb"))$("nb").value=st.nb}
+function later(){clearTimeout(tm);tm=setTimeout(save,500)}
+tb.addEventListener("input",function(e){var t=e.target;if(t.tagName!=="INPUT")return;
+st[t.dataset.k][+t.dataset.m]=t.value;render();later()});
+["na","nb"].forEach(function(id){$(id).addEventListener("input",function(e){st[id]=e.target.value;render();later()})});
+
+function lim(){var y=now.getFullYear();return y>2027?12:(y<2027?0:now.getMonth())}
+function pend(){for(var m=0;m<lim();m++)if(String(st.a[m])==="")return m;return -1}
+function defM(){var l=lim();return l>0?l-1:(now.getFullYear()===2027?now.getMonth():0)}
+function rep(m){var n1=nm("a"),n2=nm("b"),L=[],x,y;
+if(m>=0){x=num(st.a[m]);y=num(st.b[m]);
+L.push("Челлендж 2027 · "+M[m]);L.push(n1+": "+val(st.a[m]));L.push(n2+": "+val(st.b[m]));
+if(st.b[m]!==""&&st.a[m]!=="")L.push(x===y?"Месяц: ничья":"Месяц выиграл "+(x>y?n1:n2)+", разница "+fmt(Math.abs(x-y)))}
+else{var ta=0,tb2=0;L.push("Челлендж 2027 · общий отчёт");
+for(var i=0;i<12;i++){x=num(st.a[i]);y=num(st.b[i]);ta+=x;tb2+=y;if(x||y)L.push(M[i]+": "+n1+" "+fmt(x)+" / "+n2+" "+fmt(y))}
+L.push("");L.push("Всего: "+n1+" "+fmt(ta)+", "+n2+" "+fmt(tb2));
+L.push(ta===tb2?"Пока ничья":"Лидирует "+(ta>tb2?n1:n2)+", отрыв "+fmt(Math.abs(ta-tb2)))}
+return L.join("\n")}
+function sendText(t){var u=window.APP_LINK||location.href.split("#")[0].split("?")[0];
+var l="https://t.me/share/url?url="+encodeURIComponent(u)+"&text="+encodeURIComponent(t);
+if(TG&&TG.openTelegramLink)TG.openTelegramLink(l);else window.open(l,"_blank")}
+function sendFile(t,name){var f=null;try{f=new File([t],name,{type:"text/plain"})}catch(e){}
+if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download=name;
+document.body.appendChild(a);a.click();a.remove();setStatus("Файл скачан. Отправь его в нужный чат из загрузок")}
+function remText(){var m=-1;for(var i=0;i<lim();i++)if(String(st.b[i])===""){m=i;break}
+if(m<0)m=now.getFullYear()===2027?now.getMonth():11;
+return "Привет"+(st.nb.trim()?", "+st.nb.trim():"")+"! Напоминаю про челлендж 2027: назови, сколько ты заработал за "+M[m].toLowerCase()+". Считаем только доход от того, в чём разобрался сам, без зарплаты, стипендии и денег, которые кто-то дал просто так."}
+function rb(m){var d=m===undefined?"":' data-m="'+m+'"';
+return '<div class="g2"><button data-a="mt"'+d+'>Месяц текстом</button><button data-a="mf"'+d+'>Месяц файлом</button><button data-a="yt">Общий текстом</button><button data-a="yf">Общий файлом</button></div>'}
+function modal(x){$("ov").innerHTML='<div class="mb">'+x+'</div>';$("ov").style.display="flex"}
+function done(pm){modal('<h2>Записано: '+M[pm]+'</h2><p class="sub">Отправь отчёт в Telegram: выбери чат или «Избранное».</p>'+rb(pm)+
+(st.b[pm]===""?'<button data-a="rem" style="width:100%;margin-top:8px">Напомнить другу назвать сумму</button>':'')+
+'<button class="pri" data-a="cl">Закрыть</button>')}
+function chk(){var pm=pend(),bn=$("bn");
+if(pm>=0){modal('<h2>'+M[pm]+' закончился</h2><p class="sub">Обязательно впиши, сколько ты заработал за месяц. Если ничего, впиши 0. Зарплата, стипендия и деньги «просто так» не считаются.</p><input id="mi" type="number" inputmode="numeric" min="0" placeholder="Сумма, ₽"><p class="sub" id="me2" style="color:#c0392b;margin:6px 0 0"></p><button class="pri" id="mo">Сохранить</button>');
+$("mo").onclick=function(){var v=$("mi").value.trim();if(v===""||num(v)<0){$("me2").textContent="Впиши число (0 тоже можно)";return}
+st.a[pm]=v;save();sync();render();done(pm)};
+bn.innerHTML="";return}
+$("ov").style.display="none";
+var mo=now.getMonth();
+if(now.getFullYear()===2027&&now.getDate()>=D[mo]-2&&String(st.a[mo])===""){
+bn.innerHTML='<div class="card bn"><h2>Конец месяца: '+M[mo]+'</h2><p class="sub" style="margin:0 0 10px">Впиши свою сумму в таблице ниже. Первого числа ввод станет обязательным.</p><button data-a="rem" style="width:100%">Напомнить другу назвать сумму</button></div>'}
+else bn.innerHTML=""}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-a]");if(!t)return;
+var a=t.dataset.a,m=t.dataset.m!==undefined?+t.dataset.m:+$("rm").value;
+if(a==="rem")sendText(remText());
+else if(a==="mt")sendText(rep(m));
+else if(a==="mf")sendFile(rep(m),"otchet-"+S[m]+"-2027.txt");
+else if(a==="yt")sendText(rep(-1));
+else if(a==="yf")sendFile(rep(-1),"otchet-2027.txt");
+else if(a==="cl")chk()});
+var so="";for(var q=0;q<12;q++)so+='<option value="'+q+'">'+M[q]+'</option>';
+$("rm").innerHTML=so;$("rm").value=defM();
+$("rp").innerHTML=rb();
+
+var cal="",WD=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+for(var mm=0;mm<12;mm++){
+var f=(new Date(2027,mm,1).getDay()+6)%7;
+cal+='<div><div class="mt">'+M[mm]+'</div><div class="g">';
+for(var w=0;w<7;w++)cal+='<b>'+WD[w]+'</b>';
+for(var e=0;e<f;e++)cal+='<span></span>';
+for(var dn=1;dn<=D[mm];dn++){
+var cls="dd",inner=dn;
+if(dn===D[mm]){cls+=" end";inner+='<i id="w'+mm+'"></i>'}
+cal+='<div class="'+cls+'" id="c'+mm+'_'+dn+'">'+inner+'</div>'}
+cal+='</div></div>'}
+$("cal").innerHTML=cal;
+
+function bars(a,b){
+var W=700,H=260,L=44,B=28,T=10,R=6,pw=W-L-R,ph=H-T-B;
+var mx=Math.max.apply(null,a.concat(b).concat([1000]));
+var step=Math.pow(10,Math.floor(Math.log(mx)/Math.LN10));
+var top=Math.ceil(mx/step)*step;
+var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Доход по месяцам">';
+for(var g=0;g<=4;g++){var y=T+ph-ph*g/4,v=top*g/4;
+s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/>';
+s+='<text x="'+(L-5)+'" y="'+(y+4)+'" text-anchor="end">'+(v>=1000?Math.round(v/1000)+"к":Math.round(v))+'</text>'}
+var cw=pw/12,bw=Math.min(14,cw/2-2);
+for(var i=0;i<12;i++){
+var cx=L+cw*i+cw/2,ha=ph*a[i]/top,hb=ph*b[i]/top;
+s+='<rect x="'+(cx-bw-1)+'" y="'+(T+ph-ha)+'" width="'+bw+'" height="'+ha+'" rx="2" fill="var(--a)"/>';
+s+='<rect x="'+(cx+1)+'" y="'+(T+ph-hb)+'" width="'+bw+'" height="'+hb+'" rx="2" fill="var(--b)"/>';
+s+='<text x="'+cx+'" y="'+(H-9)+'" text-anchor="middle">'+S[i]+'</text>'}
+return s+'</svg>'}
+
+function lines(ca,cb){
+var W=700,H=260,L=44,B=28,T=10,R=10,pw=W-L-R,ph=H-T-B;
+var mx=Math.max(ca[11],cb[11],1000);
+var step=Math.pow(10,Math.floor(Math.log(mx)/Math.LN10));
+var top=Math.ceil(mx/step)*step;
+var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Накопленная сумма">';
+for(var g=0;g<=4;g++){var y=T+ph-ph*g/4,v=top*g/4;
+s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/>';
+s+='<text x="'+(L-5)+'" y="'+(y+4)+'" text-anchor="end">'+(v>=1000?Math.round(v/1000)+"к":Math.round(v))+'</text>'}
+function X(i){return L+pw*i/11}
+function Y(v){return T+ph-ph*v/top}
+function path(c,col){var d="";for(var i=0;i<12;i++)d+=(i?"L":"M")+X(i)+" "+Y(c[i])+" ";
+var o='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/>';
+for(var k=0;k<12;k++)o+='<circle cx="'+X(k)+'" cy="'+Y(c[k])+'" r="3" fill="'+col+'"/>';return o}
+s+=path(ca,"var(--a)")+path(cb,"var(--b)");
+for(var i=0;i<12;i++)s+='<text x="'+X(i)+'" y="'+(H-9)+'" text-anchor="middle">'+S[i]+'</text>';
+return s+'</svg>'}
+
+function render(){
+var a=[],b=[],ca=[],cb=[],ta=0,tb2=0;
+for(var i=0;i<12;i++){var x=num(st.a[i]),y=num(st.b[i]);a.push(x);b.push(y);ta+=x;tb2+=y;ca.push(ta);cb.push(tb2);
+var d=x-y;$("d"+i).textContent=(x||y)?(d>0?"+":"")+Math.round(d).toLocaleString("ru-RU")+" ₽":"–"}
+var na=esc(nm("a")),nb=esc(nm("b"));
+$("ha").textContent=nm("a");$("hb").textContent=nm("b");
+$("l1").innerHTML=na;$("l2").innerHTML=nb;$("l3").innerHTML=na;$("l4").innerHTML=nb;
+$("tot").innerHTML=
+'<div class="tbox a"><div class="n">'+na+' · всего</div><div class="v">'+fmt(ta)+'</div></div>'+
+'<div class="tbox b"><div class="n">'+nb+' · всего</div><div class="v">'+fmt(tb2)+'</div></div>';
+var diff=ta-tb2,both=ta+tb2,txt;
+if(!both)txt="Пока пусто. Впиши первую сумму в последний день месяца.";
+else if(!diff)txt="Ничья. Вместе: <b>"+fmt(both)+"</b>";
+else txt="Лидирует <b>"+(diff>0?na:nb)+"</b>, отрыв "+fmt(Math.abs(diff))+". Вместе: <b>"+fmt(both)+"</b>";
+$("lead").innerHTML=txt;
+$("c1").innerHTML=bars(a,b);
+$("c2").innerHTML=lines(ca,cb);
+for(var q=0;q<12;q++){var dot=$("w"+q);
+dot.style.background=(a[q]===b[q])?(a[q]?"var(--muted)":"transparent"):(a[q]>b[q]?"var(--a)":"var(--b)")}
+}
+var T0=new Date(2027,0,1),T1=new Date(2028,0,1);
+function cd(ms){if(ms<0)ms=0;var q=Math.floor(ms/1000),d=Math.floor(q/86400),hh=Math.floor(q%86400/3600),mi=Math.floor(q%3600/60),ss=q%60;function p(x){return(x<10?"0":"")+x}return "<b>"+d+"</b> дн "+p(hh)+":"+p(mi)+":"+p(ss)}
+function lr(a,b){return '<div class="lr"><span>'+a+'</span><span>'+b+'</span></div>'}
+function live(){var n=new Date();now=n;var o="",t=document.querySelector(".dd.td");if(t)t.classList.remove("td");
+o+=lr("Сегодня",n.toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"}));
+var pre=n<T0,run=!pre&&n<T1,m=pre?0:n.getMonth();
+if(pre)o+=lr("До старта челленджа",cd(T0-n));
+else if(run){var dn=Math.floor((n-T0)/864e5)+1;o+=lr("Идёт день",'<b>'+dn+'</b> из 365')+'<div class="bar"><i style="width:'+(dn/365*100)+'%;background:var(--gold)"></i></div>';
+var c=$("c"+n.getMonth()+"_"+n.getDate());if(c)c.classList.add("td")}
+else o+=lr("Челлендж","завершён");
+if(!pre&&!run);else{o+=lr("До конца челленджа",cd(T1-n));
+var last=run&&n.getDate()===D[m];
+o+=lr(last?"Сегодня день отчёта, осталось":"До дня отчёта ("+M[m].toLowerCase()+", "+D[m]+"-е)",cd(new Date(2027,m,last?D[m]+1:D[m])-n));
+if(run)o+=lr("Твоя сумма за "+M[m].toLowerCase(),String(st.a[m])===""?"не вписана":fmt(num(st.a[m])))}
+$("lv").innerHTML=o}
+load(function(){live();if(!st.na&&TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user)st.na=TG.initDataUnsafe.user.first_name||"";sync();render();chk()});
+setInterval(live,1000);
+setInterval(function(){if($("ov").style.display!=="flex"){now=new Date();chk()}},60000);
+})();
+</script>
+</body>
+</html>
