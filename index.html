@@ -80,6 +80,7 @@ select{width:100%;background:var(--card);color:var(--text);border:1px solid var(
 </div>
 <button data-a="rem" style="width:100%;margin-top:10px">Напомнить другу назвать сумму</button>
 <p class="sub" id="st" style="margin:10px 0 0"></p>
+<p class="sub" id="sy" style="margin:4px 0 0;font-size:12px"></p>
 </div>
 
 <div class="card bn" id="tc"></div>
@@ -162,22 +163,24 @@ function val(v){return v===""?"ещё не назвал":fmt(num(v))}
 function nm(k){return (k==="a"?st.na:st.nb).trim()||(k==="a"?"Я":"Друг")}
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function setStatus(t){$("st").textContent=t}
+function setSync(t){$("sy").textContent=t}
+var NOTG="Открыто не через Telegram, общая база не работает. Открой приложение через бота.";
 function canEdit(m){if(TEST)return true;var y=now.getFullYear();
 if(y>2027)return true;if(y<2027)return false;
 return m<now.getMonth()||(m===now.getMonth()&&now.getDate()>=D[m])}
-function push(){if(!SYNC||!ME)return;var rows=[];
+function push(){if(!SYNC)return;if(!ME){setSync(NOTG);return}var rows=[];
 for(var m=0;m<12;m++)if(String(st.a[m])!=="")rows.push({room:ROOM,uid:ME,name:st.na,month:m,amount:num(st.a[m])});
 if(!rows.length)return;
-fetch(SB+"?on_conflict=room,uid,month",{method:"POST",headers:Object.assign({Prefer:"resolution=merge-duplicates"},HD),body:JSON.stringify(rows)}).catch(function(){})}
-function pull(){if(!SYNC||!ME)return;var rm=ROOM;
+fetch(SB+"?on_conflict=room,uid,month",{method:"POST",headers:Object.assign({Prefer:"resolution=merge-duplicates"},HD),body:JSON.stringify(rows)}).then(function(r){if(r.ok)setSync("База: сумма отправлена ✓");else r.text().then(function(t){setSync("Ошибка базы "+r.status+": "+t.slice(0,150))})}).catch(function(){setSync("Нет связи с базой")})}
+function pull(){if(!SYNC){setSync("Ключи базы не вписаны");return}if(!ME){setSync(NOTG);return}var rm=ROOM;
 fetch(SB+"?room=eq."+encodeURIComponent(ROOM)+"&select=*",{headers:HD}).then(function(r){return r.json()}).then(function(rows){
-if(!Array.isArray(rows)||rm!==ROOM)return;
+if(rm!==ROOM)return;if(!Array.isArray(rows)){setSync("Ошибка базы: "+((rows&&(rows.message||rows.hint))||"неизвестно"));return}setSync("База на связи ✓ строк: "+rows.length);
 var other=null;rows.forEach(function(r){if(r.uid!==ME&&!other)other=r.uid});
 for(var m=0;m<12;m++)st.b[m]="";
 rows.forEach(function(r){
 if(r.uid===ME){if(String(st.a[r.month])==="")st.a[r.month]=String(r.amount)}
 else if(r.uid===other){st.b[r.month]=String(r.amount);if(r.name)st.nb=r.name}});
-sync();render()}).catch(function(){})}
+sync();render()}).catch(function(){setSync("Нет связи с базой")})}
 function save(){var s=JSON.stringify(st);try{localStorage.setItem(KEY,s)}catch(e){}
 push();
 if(CS)CS.setItem(KEY,s,function(err){setStatus(err?"Не удалось сохранить в облако Telegram":(SYNC?"Сохранено и отправлено другу":"Сохранено в твоём облаке Telegram"))});else setStatus("Сохранено на этом устройстве")}
