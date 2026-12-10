@@ -84,6 +84,14 @@ select{width:100%;background:var(--card);color:var(--text);border:1px solid var(
 </div>
 
 <div class="card">
+<h2>Друг</h2>
+<p class="sub" id="fr" style="margin:0 0 10px;white-space:pre-line"></p>
+<div class="g2"><button data-a="inv">Пригласить по ссылке</button><button data-a="an">Аннулировать друга</button></div>
+<div class="g2" style="grid-template-columns:2fr 1fr"><input id="jc" placeholder="Код приглашения друга" aria-label="Код приглашения друга"><button data-a="jn">Войти</button></div>
+<p class="sub" id="je" style="color:#c0392b;margin:6px 0 0;font-size:12px"></p>
+</div>
+
+<div class="card">
 <h2>Правило</h2>
 <p class="sub" style="margin:0">Считается только доход от того, в чём разобрался сам. <b>Не считается:</b> зарплата, стипендия и деньги, которые кто-то дал просто так. Сумму за месяц можно вписать только в его последний день или позже, и только один раз: изменить её можно только по коду. Строка «Проверка» открыта всегда и в итоги не входит.</p>
 </div>
@@ -153,7 +161,7 @@ var KEY="challenge2027";
 var TG=window.Telegram&&window.Telegram.WebApp;if(TG){try{TG.ready();TG.expand()}catch(e){}}
 var CS=(TG&&TG.CloudStorage&&TG.isVersionAtLeast&&TG.isVersionAtLeast("6.9"))?TG.CloudStorage:null;
 var U=TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user,ME=U?String(U.id):"";
-var st={na:"",nb:"",a:[],b:[]},now=new Date();
+var st={na:"",nb:"",a:[],b:[],room:"",fu:""},now=new Date();
 for(var i=0;i<13;i++){st.a.push("");st.b.push("")}
 function $(id){return document.getElementById(id)}
 function num(v){var n=parseFloat(v);return isFinite(n)?n:0}
@@ -167,23 +175,25 @@ var NOTG="Открыто не через Telegram, общая база не ра
 function canEdit(m){if(m>=12)return true;var y=now.getFullYear();
 if(y>2027)return true;if(y<2027)return false;
 return m<now.getMonth()||(m===now.getMonth()&&now.getDate()>=D[m])}
-function push(){if(!SYNC)return;if(!ME){setSync(NOTG);return}var rows=[];
-for(var m=0;m<13;m++)if(String(st.a[m])!=="")rows.push({room:ROOM,uid:ME,name:st.na,month:m,amount:num(st.a[m])});
-if(!rows.length)return;
-fetch(SB+"?on_conflict=room,uid,month",{method:"POST",headers:Object.assign({Prefer:"resolution=merge-duplicates"},HD),body:JSON.stringify(rows)}).then(function(r){if(r.ok)setSync("База: сумма отправлена ✓");else r.text().then(function(t){setSync("Ошибка базы "+r.status+": "+t.slice(0,150))})}).catch(function(){setSync("Нет связи с базой")})}
-function pull(){if(!SYNC){setSync("Ключи базы не вписаны");return}if(!ME){setSync(NOTG);return}var rm=ROOM;
-fetch(SB+"?room=eq."+encodeURIComponent(ROOM)+"&select=*",{headers:HD}).then(function(r){return r.json()}).then(function(rows){
-if(rm!==ROOM)return;if(!Array.isArray(rows)){setSync("Ошибка базы: "+((rows&&(rows.message||rows.hint))||"неизвестно"));return}setSync("База на связи ✓ строк: "+rows.length);
-var other=null;rows.forEach(function(r){if(r.uid!==ME&&!other)other=r.uid});
+function push(){if(!SYNC)return;if(!ME){setSync(NOTG);return}if(!st.room)return;
+var rows=[{room:st.room,uid:ME,name:st.na,month:-1,amount:0}];
+for(var m=0;m<13;m++)if(String(st.a[m])!=="")rows.push({room:st.room,uid:ME,name:st.na,month:m,amount:num(st.a[m])});
+fetch(SB+"?on_conflict=room,uid,month",{method:"POST",headers:Object.assign({Prefer:"resolution=merge-duplicates"},HD),body:JSON.stringify(rows)}).then(function(r){if(r.ok)setSync("База: данные отправлены ✓");else r.text().then(function(t){setSync("Ошибка базы "+r.status+": "+t.slice(0,150))})}).catch(function(){setSync("Нет связи с базой")})}
+function pull(){if(!SYNC){setSync("Ключи базы не вписаны");return}if(!ME){setSync(NOTG);return}if(!st.room)return;var rm=st.room;
+fetch(SB+"?room=eq."+encodeURIComponent(rm)+"&select=*",{headers:HD}).then(function(r){return r.json()}).then(function(rows){
+if(rm!==st.room)return;if(!Array.isArray(rows)){setSync("Ошибка базы: "+((rows&&(rows.message||rows.hint))||"неизвестно"));return}
+setSync("База на связи ✓");
+var fu=st.fu;
+if(!fu){rows.forEach(function(r){if(r.uid!==ME&&!fu)fu=r.uid});if(fu){st.fu=fu;save()}}
 for(var m=0;m<13;m++)st.b[m]="";
 rows.forEach(function(r){
-if(r.uid===ME){if(String(st.a[r.month])==="")st.a[r.month]=String(r.amount)}
-else if(r.uid===other){st.b[r.month]=String(r.amount);if(r.name)st.nb=r.name}});
-sync();render()}).catch(function(){setSync("Нет связи с базой")})}
+if(r.uid===ME){if(r.month>=0&&String(st.a[r.month])==="")st.a[r.month]=String(r.amount)}
+else if(r.uid===fu){if(r.month>=0)st.b[r.month]=String(r.amount);if(r.name)st.nb=r.name}});
+sync();render();friendInfo()}).catch(function(){setSync("Нет связи с базой")})}
 function save(){var s=JSON.stringify(st);try{localStorage.setItem(KEY,s)}catch(e){}
 push();
 if(CS)CS.setItem(KEY,s,function(err){setStatus(err?"Не удалось сохранить в облако Telegram":(SYNC?"Сохранено и отправлено другу":"Сохранено в твоём облаке Telegram"))});else setStatus("Сохранено на этом устройстве")}
-function adopt(s){try{var d=JSON.parse(s);if(d&&d.a&&d.b&&d.a.length>=12&&d.b.length>=12){while(d.a.length<13)d.a.push("");while(d.b.length<13)d.b.push("");st=d}}catch(e){}}
+function adopt(s){try{var d=JSON.parse(s);if(d&&d.a&&d.b&&d.a.length>=12&&d.b.length>=12){while(d.a.length<13)d.a.push("");while(d.b.length<13)d.b.push("");st=d;if(!st.room)st.room="";if(!st.fu)st.fu=""}}catch(e){}}
 function load(cb){var ls="";try{ls=localStorage.getItem(KEY)||""}catch(e){}
 if(ls)adopt(ls);
 if(CS)CS.getItem(KEY,function(err,v){if(!err&&v)adopt(v);cb()});else cb()}
@@ -223,7 +233,7 @@ for(var i=0;i<12;i++){x=num(st.a[i]);y=num(st.b[i]);ta+=x;tb2+=y;if(x||y)L.push(
 L.push("");L.push("Всего: "+n1+" "+fmt(ta)+", "+n2+" "+fmt(tb2));
 L.push(ta===tb2?"Пока ничья":"Лидирует "+(ta>tb2?n1:n2)+", отрыв "+fmt(Math.abs(ta-tb2)))}
 return L.join("\n")}
-function sendText(t){var u=BOT_LINK;
+function sendText(t){var u=inviteLink();
 var l="https://t.me/share/url?url="+encodeURIComponent(u)+"&text="+encodeURIComponent(t);
 if(TG&&TG.openTelegramLink)TG.openTelegramLink(l);else window.open(l,"_blank")}
 function sendFile(t,name){var f=null;try{f=new File([t],name,{type:"text/plain"})}catch(e){}
@@ -232,7 +242,7 @@ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:
 document.body.appendChild(a);a.click();a.remove();setStatus("Файл скачан. Отправь его в нужный чат из загрузок")}
 function remText(){var m=-1;for(var i=0;i<lim();i++)if(String(st.b[i])===""){m=i;break}
 if(m<0)m=now.getFullYear()===2027?now.getMonth():11;
-return "Привет"+(st.nb.trim()?", "+st.nb.trim():"")+"! Напоминаю про челлендж 2027: впиши, сколько ты заработал за "+M[m].toLowerCase()+". Считаем только доход от того, в чём разобрался сам, без зарплаты, стипендии и денег, которые кто-то дал просто так.\n\nОткрыть приложение: "+BOT_LINK}
+return "Привет"+(st.nb.trim()?", "+st.nb.trim():"")+"! Напоминаю про челлендж 2027: впиши, сколько ты заработал за "+M[m].toLowerCase()+". Считаем только доход от того, в чём разобрался сам, без зарплаты, стипендии и денег, которые кто-то дал просто так.\n\nОткрыть приложение: "+inviteLink()}
 function rb(m){var d=m===undefined?"":' data-m="'+m+'"';
 return '<div class="g2"><button data-a="mt"'+d+'>Месяц текстом</button><button data-a="mf"'+d+'>Месяц файлом</button><button data-a="yt">Общий текстом</button><button data-a="yf">Общий файлом</button></div>'}
 function modal(x){$("ov").innerHTML='<div class="mb">'+x+'</div>';$("ov").style.display="flex"}
@@ -260,7 +270,11 @@ else if(a==="cl")chk();
 else if(a==="cok")confirmSave();
 else if(a==="cno"){PEND=null;sync();chk()}
 else if(a==="ck")codeModal();
-else if(a==="cd")codeCheck()});
+else if(a==="cd")codeCheck();
+else if(a==="inv")sendText("Присоединяйся к челленджу 2027: соревнуемся, кто заработает больше. Открой по ссылке.");
+else if(a==="an")annulAsk();
+else if(a==="anok")annulDo();
+else if(a==="jn")joinByCode()});
 var so="";for(var q=0;q<12;q++)so+='<option value="'+q+'">'+M[q]+'</option>';
 $("rm").innerHTML=so;$("rm").value=defM();
 $("rp").innerHTML=rb();
@@ -340,6 +354,31 @@ function codeModal(){modal('<h2>Изменить сумму</h2><p class="sub">�
 function codeCheck(){if($("ci").value===CODE){UNL=true;sync();chk();setStatus("Код принят: измени одну сумму в своей колонке")}else $("ce").textContent="Неверный код"}
 tb.addEventListener("change",function(e){var t=e.target;if(t.tagName!=="INPUT"||t.disabled||t.dataset.k!=="a")return;var mi=+t.dataset.m;if(mi>=12)return;
 var v=t.value.trim();if(v===""||num(v)<0||v===String(st.a[mi])){sync();return}askSave(mi,v)});
+function inviteLink(){return BOT_LINK+(st.room?"?startapp="+st.room:"")}
+function ownerOf(c){return c.slice(1).split("_")[0]}
+var RC=/^r\d+(_[A-Za-z0-9]+)?$/;
+function friendInfo(){var t;
+if(!ME)t="Открой приложение через Telegram.";
+else if(st.fu&&st.nb)t="Друг: "+st.nb+" ✓ подключён";
+else if(st.fu)t="Друг подключён ✓";
+else t="Друг ещё не подключился. Отправь ему ссылку-приглашение.";
+$("fr").textContent=t+(st.room?"\nКод приглашения: "+st.room:"")}
+function joinRoom(c){st.room=c;st.fu=ownerOf(c);st.nb="";for(var m=0;m<13;m++)st.b[m]="";save();sync();render();friendInfo();pull()}
+function initRoom(){var sp=TG&&TG.initDataUnsafe&&TG.initDataUnsafe.start_param;
+if(ME&&sp&&RC.test(sp)&&sp!==st.room&&ownerOf(sp)!==ME)joinRoom(sp);
+else if(ME&&!st.room){st.room="r"+ME;save()}}
+function joinByCode(){var c=$("jc").value.trim();$("je").textContent="";
+if(!RC.test(c)){$("je").textContent="Неверный код";return}
+if(!ME){$("je").textContent=NOTG;return}
+if(ownerOf(c)===ME){$("je").textContent="Это твой собственный код";return}
+joinRoom(c);$("jc").value="";setSync("Подключаемся…")}
+function annulAsk(){if(!ME){setSync(NOTG);return}
+modal('<h2>Аннулировать друга?</h2><p class="sub">Друг отключится и больше не увидит твои суммы. Его суммы пропадут у тебя. Будет создана новая ссылка-приглашение.</p><button class="pri" data-a="anok">Аннулировать</button><button data-a="cl" style="width:100%;margin-top:8px">Отмена</button>')}
+function annulDo(){var old=st.room;
+if(SYNC&&ME&&old)fetch(SB+"?room=eq."+encodeURIComponent(old)+"&uid=eq."+encodeURIComponent(ME),{method:"DELETE",headers:HD}).catch(function(){});
+st.room="r"+ME+"_"+Math.random().toString(36).slice(2,8);st.fu="";st.nb="";for(var m=0;m<13;m++)st.b[m]="";
+save();sync();render();friendInfo();
+modal('<h2>Друг аннулирован</h2><p class="sub">Отправь новую ссылку тому, кого хочешь подключить.</p><button class="pri" data-a="inv">Отправить ссылку</button><button data-a="cl" style="width:100%;margin-top:8px">Закрыть</button>')}
 var T0=new Date(2027,0,1),T1=new Date(2028,0,1);
 function cd(ms){if(ms<0)ms=0;var q=Math.floor(ms/1000),d=Math.floor(q/86400),hh=Math.floor(q%86400/3600),mi=Math.floor(q%3600/60),ss=q%60;function p(x){return(x<10?"0":"")+x}return "<b>"+d+"</b> дн "+p(hh)+":"+p(mi)+":"+p(ss)}
 function lr(a,b){return '<div class="lr"><span>'+a+'</span><span>'+b+'</span></div>'}
@@ -355,7 +394,7 @@ var last=run&&n.getDate()===D[m];
 o+=lr(last?"Сегодня день отчёта, осталось":"До дня отчёта ("+M[m].toLowerCase()+", "+D[m]+"-е)",cd(new Date(2027,m,last?D[m]+1:D[m])-n));
 if(run)o+=lr("Твоя сумма за "+M[m].toLowerCase(),String(st.a[m])===""?(canEdit(m)?"не вписана":"🔒 до "+D[m]+"-го"):fmt(num(st.a[m])))}
 $("lv").innerHTML=o}
-load(function(){live();if(!st.na&&U)st.na=U.first_name||"";sync();render();chk();pull()});
+load(function(){live();if(!st.na&&U)st.na=U.first_name||"";initRoom();sync();render();friendInfo();chk();pull()});
 setInterval(live,1000);
 setInterval(pull,15000);
 setInterval(function(){now=new Date();sync();if($("ov").style.display!=="flex")chk()},60000);
